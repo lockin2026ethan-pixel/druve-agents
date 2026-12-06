@@ -42,3 +42,4 @@ Each folder holds one Druve agent, hand-ported (with the author's permission) fr
 | knowledge-ladder | Sridevi Edupuganti | [knowledge-ladder/index.mjs](knowledge-ladder/index.mjs) |
 | startup-idea-validator | Kanishka Shrivastava | [startup-idea-validator/index.mjs](startup-idea-validator/index.mjs) |
 | shopify-product-to-seo-blog | Manish Kumar | [shopify-product-to-seo-blog/index.mjs](shopify-product-to-seo-blog/index.mjs) |
+| jeonse-safety-report | Druve (original, not an n8n port) | [jeonse-safety-report/index.mjs](jeonse-safety-report/index.mjs) |
