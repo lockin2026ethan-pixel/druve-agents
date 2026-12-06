@@ -691,7 +691,11 @@ export function parseInputText(input) {
     const label = m[1].replace(/\s/g, '');
     if (REGISTRY_KEY.test(label)) { p.registry_text = [m[2], ...lines.slice(i + 1)].join('\n').trim(); break; }
     const hit = KEYS.find(([, re]) => re.test(label));
-    if (hit) p[hit[0]] = m[2].trim();
+    if (hit && hit[0] === 'data_go_kr_key' && /\s/.test(m[2].trim())) {
+      // "인증키: KEY 서울 마포구 ..." on one line: a key has no spaces, the rest is free text
+      const [k, ...rest] = m[2].trim().split(/\s+/);
+      p.data_go_kr_key = k; loose.push(rest.join(' '));
+    } else if (hit) p[hit[0]] = m[2].trim();
   }
   if (!Object.keys(p).length) return freeForm(text);
   if (loose.length) {
