@@ -1,6 +1,8 @@
 // Wallet Balance Check: a Druve agent ported by hand from the n8n template
 // "Web3 Wallet Tracker: Sync Balances to GA4, BigQuery, and Discord Whale Alerts"
 // by Adil Khan (https://n8n.io/workflows/13202). Draft for Adil to check. Nothing is published.
+// Credit: Scalo Labs blog post on the original workflow:
+// https://www.scalolabs.com/blog/web3-analytics/track-web3-wallet-balance-ga4-bigquery-n8n
 //
 // What it keeps: the Zerion call (GET /v1/wallets/{address}/portfolio?currency=usd with
 // the key as the Basic auth user), the balance field (data.attributes.total.positions)
