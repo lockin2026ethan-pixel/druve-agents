@@ -6,7 +6,9 @@
 // What it keeps, unchanged:
 //   - "Clean Lead & Spam Check": the same cleaning, the same email check, and the same
 //     spam rule (more than 2 links in the message is spam; the hidden honeypot field still
-//     counts if a buyer passes it in)
+//     counts if a buyer passes it in). Changed at Muhammad's request (12 Dec): https://www.
+//     counts as one link; a failed model call is retried once, then that enquiry is marked
+//     Needs review and the rest carry on; enquiries beyond 25 are named so the buyer can resend
 //   - "Settings": business name, business type, services, service area, hot score (default 70)
 //   - "AI: Score Lead": the system prompt and the enquiry prompt, word for word
 //   - "Lead Score Format": category, score, urgency, reason, missing_info, reply_draft
@@ -91,14 +93,17 @@ export function readInput(input) {
   }
   const hs = Number(settings.hot_score);
   settings.hot_score = Number.isFinite(hs) ? Math.max(0, Math.min(100, hs)) : 70;
-  return { settings, enquiries: enquiries.slice(0, 25) };
+  return { settings, enquiries: enquiries.slice(0, MAX_ENQUIRIES), skipped: enquiries.slice(MAX_ENQUIRIES) };
 }
 
-// "Clean Lead & Spam Check", same rules as the template.
+const MAX_ENQUIRIES = 25;
+
+// "Clean Lead & Spam Check", same rules as the template, except that https://www. now counts
+// as one link, not two (Muhammad's fix, 12 Dec).
 export function cleanLead(f) {
   const email = clean(f.email).toLowerCase();
   const message = clean(f.message);
-  const links = (message.match(/https?:\/\/|www\./g) || []).length;
+  const links = (message.match(/(?:https?:\/\/)?www\.|https?:\/\//g) || []).length;
   const honeypot = clean(f.honeypot);
   return {
     received_at: new Date().toISOString(),
@@ -187,7 +192,7 @@ function hotAlert(r) {
 }
 
 export async function handleMessage(input, providerConfig) {
-  const { settings, enquiries } = readInput(input);
+  const { settings, enquiries, skipped } = readInput(input);
   if (!enquiries.length) {
     return [
       'Paste one or more enquiries (separate them with a line of ---). Business settings are optional:',
@@ -213,15 +218,31 @@ export async function handleMessage(input, providerConfig) {
   for (const raw of enquiries) {
     const lead = cleanLead(raw);
     if (lead.is_spam) { spam.push(lead); continue; }
-    const answer = await model.complete(`${SYSTEM(settings)}\n\n${ENQUIRY(lead)}\n\n${FORMAT}`);
-    const ai = parseJson(answer);
+    // One retry per enquiry; if it still fails, mark it Needs review and carry on with the rest.
+    let ai = {};
+    let failed = false;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        ai = parseJson(await model.complete(`${SYSTEM(settings)}\n\n${ENQUIRY(lead)}\n\n${FORMAT}`));
+        failed = false;
+        if (Object.keys(ai).length) break;
+      } catch (e) {
+        failed = true;
+      }
+    }
     const row = prepareRow(lead, ai);
-    if (!Object.keys(ai).length) row.ai_reason = 'The model did not return a readable answer, so this lead was left for review.';
+    if (!Object.keys(ai).length) {
+      row.category = 'Needs review';
+      row.ai_reason = failed
+        ? 'The model call failed twice, so this lead was left for review.'
+        : 'The model did not return a readable answer, so this lead was left for review.';
+    }
     rows.push(row);
   }
 
   const hot = rows.filter((r) => r.score >= settings.hot_score);
   const out = [`Scored ${rows.length} enquir${rows.length === 1 ? 'y' : 'ies'} for ${settings.business_name}. Hot score: ${settings.hot_score}.`];
+  if (skipped.length) out.push(`Not scored: ${skipped.length} enquir${skipped.length === 1 ? 'y' : 'ies'} beyond the first ${MAX_ENQUIRIES} (${skipped.map((l) => clean(l.name) || clean(l.email) || '(no name)').join(', ')}). Send them in another run.`);
   if (spam.length) out.push(`Skipped as spam (honeypot filled or more than 2 links): ${spam.map((s) => s.name || s.email || '(no name)').join(', ')}`);
   for (const r of rows) {
     out.push(
