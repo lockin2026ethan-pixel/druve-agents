@@ -34,6 +34,12 @@
 
 import { getModelClient } from '@druve/cli/providers';
 
+// Base64 helpers that work in Node and in the browser (Run in browser has no Buffer).
+const bytesToB64 = (bytes) => { const u = new Uint8Array(bytes); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+const b64ToBytes = (b64) => { const s = atob(String(b64)); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+const utf8ToB64 = (str) => bytesToB64(new TextEncoder().encode(String(str)));
+const b64ToUtf8 = (b64) => new TextDecoder().decode(b64ToBytes(b64));
+
 // "Intent Classifier" categories, verbatim.
 const CATEGORIES = [
   { category: 'Customer Support', description: 'Any email that is related to helping cutomer . it may contains a question , query etc ' },
@@ -71,8 +77,8 @@ async function gmail(token, path, init = {}) {
   return res.json();
 }
 
-const b64url = (s) => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
-const toB64url = (s) => Buffer.from(s, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64url = (s) => b64ToUtf8(String(s).replace(/-/g, '+').replace(/_/g, '/'));
+const toB64url = (s) => utf8ToB64(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const stripHtml = (h) => h.replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ')
   .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
@@ -128,7 +134,7 @@ async function replyInThread(token, msg, body) {
   const subject = /^re:/i.test(h.subject || '') ? h.subject : `Re: ${h.subject || ''}`;
   const to = h['reply-to'] || h.from;
   const refs = [h.references, h['message-id']].filter(Boolean).join(' ');
-  const encSubject = /^[\x20-\x7e]*$/.test(subject) ? subject : `=?UTF-8?B?${Buffer.from(subject, 'utf8').toString('base64')}?=`;
+  const encSubject = /^[\x20-\x7e]*$/.test(subject) ? subject : `=?UTF-8?B?${utf8ToB64(subject)}?=`;
   const headers = [
     `To: ${to}`,
     `Subject: ${encSubject}`,

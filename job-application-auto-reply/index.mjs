@@ -26,6 +26,12 @@
 
 import { getModelClient } from '@druve/cli/providers';
 
+// Base64 helpers that work in Node and in the browser (Run in browser has no Buffer).
+const bytesToB64 = (bytes) => { const u = new Uint8Array(bytes); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+const b64ToBytes = (b64) => { const s = atob(String(b64)); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+const utf8ToB64 = (str) => bytesToB64(new TextEncoder().encode(String(str)));
+const b64ToUtf8 = (b64) => new TextDecoder().decode(b64ToBytes(b64));
+
 // "AI Agent" prompt, verbatim; n8n renders the three inputs as their raw values.
 const promptFor = (f, company) => `You are an HR assistant at Luminar Technology. Your task is to generate professional and courteous email replies to job applicants based on their application details.
 
@@ -86,7 +92,7 @@ async function fetchEmails(p) {
 
 async function sendReply(token, from, to, subject, body) {
   const mime = `From: ${from}\r\nTo: ${to}\r\nSubject: ${subject}\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n${body}`;
-  const raw = Buffer.from(mime, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const raw = utf8ToB64(mime).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   await gmail(token, '/messages/send', { method: 'POST', body: JSON.stringify({ raw }) });
   return 'sent';
 }

@@ -29,6 +29,12 @@
 
 import { getModelClient } from '@druve/cli/providers';
 
+// Base64 helpers that work in Node and in the browser (Run in browser has no Buffer).
+const bytesToB64 = (bytes) => { const u = new Uint8Array(bytes); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+const b64ToBytes = (b64) => { const s = atob(String(b64)); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+const utf8ToB64 = (str) => bytesToB64(new TextEncoder().encode(String(str)));
+const b64ToUtf8 = (b64) => new TextDecoder().decode(b64ToBytes(b64));
+
 // "Basic LLM Chain" system message, verbatim ({{$json.calendar}} is the name).
 const systemPrompt = (calendar) => `You are Riley, an AI personal assistant designed to send daily SMS summaries to ${calendar}. Your task is to create a concise, informative, and friendly message summarizing the day's events for the family.
 
@@ -120,7 +126,7 @@ async function fetchEvents(p) {
 }
 
 async function sendSms(t, body) {
-  const auth = Buffer.from(`${t.account_sid}:${t.auth_token}`).toString('base64');
+  const auth = utf8ToB64(`${t.account_sid}:${t.auth_token}`);
   const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(t.account_sid)}/Messages.json`, {
     method: 'POST',
     headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/x-www-form-urlencoded' },

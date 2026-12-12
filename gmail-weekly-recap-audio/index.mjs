@@ -37,6 +37,12 @@
 
 import { getModelClient } from '@druve/cli/providers';
 
+// Base64 helpers that work in Node and in the browser (Run in browser has no Buffer).
+const bytesToB64 = (bytes) => { const u = new Uint8Array(bytes); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+const b64ToBytes = (b64) => { const s = atob(String(b64)); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+const utf8ToB64 = (str) => bytesToB64(new TextEncoder().encode(String(str)));
+const b64ToUtf8 = (b64) => new TextDecoder().decode(b64ToBytes(b64));
+
 // "Import body emails", verbatim apart from today's date added on top (the email text goes where n8n put {{ $json.text }}).
 const importPrompt = (text, today) => `Today's date is ${today}.
 
@@ -106,7 +112,7 @@ async function gmail(token, path, init = {}) {
   return res.json();
 }
 
-const b64 = (s) => Buffer.from(String(s).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+const b64 = (s) => b64ToUtf8(String(s).replace(/-/g, '+').replace(/_/g, '/'));
 const stripHtml = (h) => h.replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ')
   .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
@@ -154,7 +160,7 @@ async function speech(key, text) {
     body: JSON.stringify({ model: 'tts-1-hd', voice: 'nova', input: text, response_format: 'mp3' }),
   });
   if (!res.ok) throw new Error(`OpenAI audio HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
-  return Buffer.from(await res.arrayBuffer()).toString('base64');
+  return bytesToB64(await res.arrayBuffer());
 }
 
 // "Create a text block Notion": append the recap as a paragraph block.

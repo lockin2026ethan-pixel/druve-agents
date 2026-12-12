@@ -31,6 +31,12 @@
 
 import { getModelClient } from '@druve/cli/providers';
 
+// Base64 helpers that work in Node and in the browser (Run in browser has no Buffer).
+const bytesToB64 = (bytes) => { const u = new Uint8Array(bytes); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+const b64ToBytes = (b64) => { const s = atob(String(b64)); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+const utf8ToB64 = (str) => bytesToB64(new TextEncoder().encode(String(str)));
+const b64ToUtf8 = (b64) => new TextDecoder().decode(b64ToBytes(b64));
+
 const CATEGORIES = [{"category": "SendEmail", "description": "if user wants to send an email"}, {"category": "BookAnEvent", "description": "If user want to book/schedule an event on calender"}, {"category": "Normal Query", "description": "everything else (questions, greetings, info, chat)"}];
 
 const classifyPrompt = (text) => `Please classify the text provided by the user into one of the following categories: ${CATEGORIES.map((c) => `${c.category} (${c.description})`).join(', ')}, and use the provided formatting instructions below. Don't explain, and only output the json.
@@ -149,11 +155,11 @@ function category(reply) {
   return 'Normal Query';
 }
 
-const toB64url = (s) => Buffer.from(s, 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const toB64url = (s) => utf8ToB64(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 async function sendGmail(token, e) {
   if (!/@/.test(String(e.to || ''))) throw new Error(`"${e.to}" is not an email address. Put the real address in email.to and approve again.`);
-  const subject = /^[\x20-\x7e]*$/.test(e.subject || '') ? e.subject : `=?UTF-8?B?${Buffer.from(e.subject, 'utf8').toString('base64')}?=`;
+  const subject = /^[\x20-\x7e]*$/.test(e.subject || '') ? e.subject : `=?UTF-8?B?${utf8ToB64(e.subject)}?=`;
   const raw = `To: ${e.to}\r\nSubject: ${subject}\r\nContent-Type: text/plain; charset="UTF-8"\r\n\r\n${e.body || ''}`;
   const res = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
     method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ raw: toB64url(raw) }),

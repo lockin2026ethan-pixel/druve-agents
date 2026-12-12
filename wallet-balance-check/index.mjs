@@ -41,7 +41,7 @@ export function readInput(input) {
 
 async function balanceOf(address, key) {
   const res = await fetch(`https://api.zerion.io/v1/wallets/${encodeURIComponent(address)}/portfolio?currency=usd`, {
-    headers: { Authorization: 'Basic ' + Buffer.from(`${key}:`).toString('base64'), accept: 'application/json' },
+    headers: { Authorization: 'Basic ' + btoa(`${key}:`), accept: 'application/json' },
   });
   if (!res.ok) return { address, error: `Zerion answered ${res.status}` };
   const j = await res.json();

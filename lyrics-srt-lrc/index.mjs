@@ -30,13 +30,19 @@
 
 import { getModelClient } from '@druve/cli/providers';
 
+// Base64 helpers that work in Node and in the browser (Run in browser has no Buffer).
+const bytesToB64 = (bytes) => { const u = new Uint8Array(bytes); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
+const b64ToBytes = (b64) => { const s = atob(String(b64)); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+const utf8ToB64 = (str) => bytesToB64(new TextEncoder().encode(String(str)));
+const b64ToUtf8 = (b64) => new TextDecoder().decode(b64ToBytes(b64));
+
 // PostProcessing system message, verbatim.
 const POST_PROCESSING = "You are helping with preparing song lyrics for musicians. Take the following transcription and split it into lyric-like lines. Keep lines short (2–8 words), natural for singing/rap phrasing, and do not change the wording.";
 
 // WhisperTranscribe, as in the workflow (the file arrives as base64 instead of a form upload).
 async function whisperTranscribe(audioBase64, apiKey, filename) {
   const form = new FormData();
-  form.append('file', new Blob([Buffer.from(audioBase64, 'base64')], { type: 'audio/mpeg' }), filename || 'audio.mp3');
+  form.append('file', new Blob([b64ToBytes(audioBase64)], { type: 'audio/mpeg' }), filename || 'audio.mp3');
   form.append('model', 'whisper-1');
   form.append('response_format', 'verbose_json');
   form.append('timestamp_granularities[]', 'word');
