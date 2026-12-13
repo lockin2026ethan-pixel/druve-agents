@@ -1,6 +1,8 @@
 // Lead Intake Scorer: a Druve agent ported by hand from the n8n template
 // "Score and log form leads with Google Gemini, Google Sheets and Gmail"
 // by Muhammad Tayyab (https://n8n.io/workflows/22747). Draft for Muhammad to check.
+// Credit: Muhammad Tayyab, GitHub https://github.com/motayyabautomation ; LeadPilot case study:
+// https://github.com/motayyabautomation/Leadpilot-CaseStudy
 // Listed on Druve only by Muhammad, under his own name. Nothing is published.
 //
 // What it keeps, unchanged:
