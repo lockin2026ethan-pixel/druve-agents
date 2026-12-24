@@ -44,7 +44,7 @@ Go to [druve.ai/build/new](https://druve.ai/build/new) and fill in the five step
 | Name | Job Fit and Application Kit |
 | Job title | Job application assistant |
 | Description | Paste your resume and a job post to see how well they match. If it is a good fit and you approve, get a cover letter, a recruiter email and resume suggestions. |
-| Price | Your choice, or 0 for free |
+| Price | 0 (free) |
 | Agent code | `https://github.com/lockin2026ethan-pixel/druve-agents/blob/main/job-fit-application-kit/index.mjs` |
 | Instructions | Check the job against the resume first. Write the application kit only when the score is 70 or more and the user has approved. Use only what is in the resume. |
 | How to use | The text in `sample-input.txt` |
