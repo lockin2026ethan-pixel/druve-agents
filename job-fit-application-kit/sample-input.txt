@@ -1,0 +1,6 @@
+URL: https://example.com/jobs/support-lead
+LOCATION: Remote, UK
+RESUME:
+Sam Example. Customer support specialist, 4 years. Handled 60 tickets a day in Zendesk for an online furniture shop. Wrote the help centre articles for returns and delivery. Trained three new hires. Built a weekly report in Google Sheets on response times. Fluent in English and Spanish.
+JOB:
+Customer Support Lead at Example Home Goods. You will lead a team of five support agents, own our Zendesk setup, keep our help centre up to date and report on response times each week. You need 3 or more years in customer support, experience training people, and strong written English. Spanish is a plus. Experience with Shopify is a plus.
