@@ -26,7 +26,7 @@ You need Node.js and an Anthropic or OpenAI API key. Your provider bills you for
 
        npx druve dev test index.mjs "$(cat sample-input.txt)"
 
-These commands are for macOS and Linux. With no key set, the tool only echoes the prompt, so the agent will say the model did not return a valid answer.
+These commands are for macOS and Linux. If you see a score of 65 with "Skill A", "Skill B" and "...", no key was set: the tool echoed the example from the prompt and no AI model was used.
 
 ## How the readiness score works
 
