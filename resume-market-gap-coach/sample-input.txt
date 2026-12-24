@@ -1,0 +1,10 @@
+ROLE: Data Analyst
+LOCATION: London
+LEVEL: Entry level
+RESUME:
+Sample person (made up). Business graduate, 2025. Retail assistant for two years, built weekly sales reports in Excel with pivot tables and VLOOKUP. University project: survey analysis in Excel, presented to a class of 40. Skills: Excel, PowerPoint, customer service.
+JOBS:
+Job 1 (made up): Junior Data Analyst, retail company. Write SQL queries against our sales database, build Power BI dashboards for store managers, strong Excel. Python is a plus.
+Job 2 (made up): Data Analyst, logistics firm. SQL every day, Power BI reporting, data cleaning in Python, explain findings to non-technical teams.
+Job 3 (made up): Reporting Analyst, charity. Advanced Excel, SQL, Power BI or Tableau, good written communication. Experience with Salesforce helpful.
+Job 4 (made up): Graduate Analyst, insurance. SQL, Python with pandas, statistics basics, stakeholder presentations.
