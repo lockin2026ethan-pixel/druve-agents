@@ -2,7 +2,7 @@
 
 Compares a resume with several job posts, names the skills that keep coming up missing, and writes a 30-day plan.
 
-Prepared from the n8n template [Analyze your resume against LinkedIn jobs](https://n8n.io/workflows/15420) by Bhautik Trambadia, for Bhautik to review. It is not listed on Druve. Only Bhautik can decide to publish it.
+Prepared from the n8n template [Analyze your resume against LinkedIn jobs](https://n8n.io/workflows/15420), for its creator to review. It is not listed on Druve. Only the creator of the template can decide to publish it.
 
 - [index.mjs](index.mjs): the version that would be published
 - [sample-input.txt](sample-input.txt): a fictional resume and four fictional job posts

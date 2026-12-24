@@ -1,6 +1,6 @@
 // Resume Market Gap Coach: a Druve agent ported by hand from the n8n template
 // "Analyze your resume against LinkedIn jobs with OpenAI and Google Sheets" (n8n.io/workflows/15420)
-// by Bhautik Trambadia. Draft for Bhautik to check. Listed on Druve only by Bhautik, under their own name.
+//. Draft for the template creator to check. Listed on Druve only by the template creator, under their own name.
 // Nothing is published.
 //
 // What it keeps: the "AI Agent" career coach prompt word for word, including the readiness score, the
