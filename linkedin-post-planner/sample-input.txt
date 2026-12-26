@@ -1,0 +1,7 @@
+BRAND: Example Ledger
+ABOUT: We do monthly bookkeeping for small online shops and explain the numbers in plain language.
+AUDIENCE: Owners of online shops with fewer than ten employees
+THEMES: Cash flow for small shops
+Bookkeeping habits that save time
+What to automate and what to check by hand
+TONE: calm, practical, a little direct
